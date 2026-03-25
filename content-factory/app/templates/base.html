@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Icerik Fabrikasi{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <script src="https://unpkg.com/htmx-ext-sse@2.3.0/sse.js"></script>
+    <link rel="stylesheet" href="/static/css/custom.css">
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: {} } }
+    </script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+    {% include "components/header.html" %}
+    <div class="flex flex-1 overflow-hidden">
+        {% include "components/sidebar.html" %}
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <div class="flex-1 overflow-y-auto p-6" id="main-content">
+                {% if error_code is defined and error_code %}
+                <div class="flex items-center justify-center h-full">
+                    <div class="text-center">
+                        <h1 class="text-6xl font-bold text-slate-600">{{ error_code }}</h1>
+                        <p class="text-slate-400 mt-2">{{ error_msg }}</p>
+                        <a href="/" class="mt-4 inline-block text-indigo-400 hover:text-indigo-300">Ana Sayfaya Don</a>
+                    </div>
+                </div>
+                {% else %}
+                {% block content %}{% endblock %}
+                {% endif %}
+            </div>
+            {% include "components/log_viewer.html" %}
+        </main>
+    </div>
+    {% include "components/toast.html" %}
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Strateji — {{ project.name }}{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-2xl font-bold mb-6">Icerik Stratejisi</h1>
+    <div class="bg-slate-800 border border-slate-700 rounded-lg p-6">
+        {% if project.strategy_md %}
+        <div class="prose prose-invert prose-sm max-w-none text-slate-300 whitespace-pre-wrap">{{ project.strategy_md }}</div>
+        {% else %}
+        <p class="text-slate-400 text-center py-12">Strateji henuz olusturulmamis. Proje kurulumunu tamamlayin.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

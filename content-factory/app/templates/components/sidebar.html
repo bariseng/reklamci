@@ -1,0 +1,26 @@
+<aside id="sidebar" class="hidden lg:flex w-56 bg-slate-800 border-r border-slate-700 flex-col shrink-0 overflow-y-auto">
+    <nav class="p-4 space-y-1">
+        <a href="/" class="flex items-center gap-2 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-slate-100 transition-colors text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1"/></svg>
+            Projeler
+        </a>
+        <a href="/project/new" class="flex items-center gap-2 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-slate-100 transition-colors text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Yeni Proje
+        </a>
+        <a href="/settings" class="flex items-center gap-2 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-slate-100 transition-colors text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            Ayarlar
+        </a>
+    </nav>
+    {% if project is defined and project %}
+    <div class="border-t border-slate-700 p-4 space-y-1">
+        <p class="text-xs text-slate-500 uppercase tracking-wider mb-2">{{ project.name }}</p>
+        <a href="/project/{{ project.id }}" class="block px-3 py-1.5 rounded text-sm text-slate-400 hover:bg-slate-700 hover:text-slate-100">Dashboard</a>
+        <a href="/project/{{ project.id }}/analysis" class="block px-3 py-1.5 rounded text-sm text-slate-400 hover:bg-slate-700 hover:text-slate-100">Analiz</a>
+        <a href="/project/{{ project.id }}/strategy" class="block px-3 py-1.5 rounded text-sm text-slate-400 hover:bg-slate-700 hover:text-slate-100">Strateji</a>
+        <a href="/project/{{ project.id }}/calendar" class="block px-3 py-1.5 rounded text-sm text-slate-400 hover:bg-slate-700 hover:text-slate-100">Takvim</a>
+        <a href="/project/{{ project.id }}/trends" class="block px-3 py-1.5 rounded text-sm text-slate-400 hover:bg-slate-700 hover:text-slate-100">Trendler</a>
+    </div>
+    {% endif %}
+</aside>

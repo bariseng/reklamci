@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ content.title }} — Sosyal Medya{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <h1 class="text-xl font-bold mb-6">Sosyal Medya Icerikleri</h1>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% set platforms = [
+            ("LinkedIn", "linkedin", content.linkedin_md),
+            ("Twitter / X", "twitter", content.twitter_md),
+            ("Instagram", "instagram", content.instagram_md),
+            ("YouTube", "youtube", content.youtube_md),
+            ("Email Newsletter", "email", content.email_md)
+        ] %}
+        {% for label, key, value in platforms %}
+        <div class="bg-slate-800 border border-slate-700 rounded-lg overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-700 flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-slate-300">{{ label }}</h3>
+                {% if not value %}
+                <button hx-post="/api/content/{{ content.id }}/step/social_{{ key }}" hx-swap="none" class="text-xs text-indigo-400 hover:text-indigo-300">Uret</button>
+                {% endif %}
+            </div>
+            <div class="p-4 text-sm text-slate-300 whitespace-pre-wrap max-h-64 overflow-y-auto">
+                {% if value %}{{ value }}{% else %}<span class="text-slate-500">Henuz olusturulmamis.</span>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

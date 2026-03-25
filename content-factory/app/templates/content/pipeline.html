@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ content.title }} — Pipeline{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-xl font-bold">{{ content.title }}</h1>
+            <p class="text-sm text-slate-400 mt-1">{{ content.keyword or '' }} | {{ content.status }}</p>
+        </div>
+        <div class="flex gap-2">
+            <button hx-post="/api/content/{{ content.id }}/produce" hx-swap="none" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">Tumunu Calistir</button>
+            <a href="/project/{{ project.id }}/content/{{ content.id }}/social" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-4 py-2 rounded-lg text-sm transition-colors">Sosyal Medya</a>
+        </div>
+    </div>
+
+    <!-- Scores -->
+    {% if content.quality_score > 0 or content.seo_score > 0 %}
+    <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="bg-slate-800 border border-slate-700 rounded-lg p-3 text-center">
+            <p class="text-xl font-bold {% if content.quality_score >= 80 %}text-emerald-400{% else %}text-amber-400{% endif %}">{{ content.quality_score }}</p>
+            <p class="text-xs text-slate-400">Kalite</p>
+        </div>
+        <div class="bg-slate-800 border border-slate-700 rounded-lg p-3 text-center">
+            <p class="text-xl font-bold {% if content.seo_score >= 80 %}text-emerald-400{% else %}text-amber-400{% endif %}">{{ content.seo_score }}</p>
+            <p class="text-xs text-slate-400">SEO</p>
+        </div>
+        <div class="bg-slate-800 border border-slate-700 rounded-lg p-3 text-center">
+            <p class="text-xl font-bold {% if content.geo_score >= 80 %}text-emerald-400{% else %}text-amber-400{% endif %}">{{ content.geo_score }}</p>
+            <p class="text-xs text-slate-400">GEO</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Pipeline Steps -->
+    <div class="bg-slate-800 border border-slate-700 rounded-lg overflow-hidden mb-6">
+        <div class="px-4 py-3 border-b border-slate-700">
+            <h2 class="text-sm font-semibold text-slate-300">Pipeline Adimlari (13)</h2>
+        </div>
+        {% set status_map = {"planned": 0, "researched": 1, "briefed": 2, "outlined": 3, "written": 4, "images_done": 6, "seo_done": 7, "social_done": 12, "published": 13} %}
+        {% set current_step = status_map.get(content.status, 0) %}
+        <div class="divide-y divide-slate-700">
+            {% for step in steps %}
+            {% set idx = loop.index0 %}
+            <div class="px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    {% if idx < current_step %}
+                    <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">&#x2713;</span>
+                    {% elif idx == current_step %}
+                    <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs animate-pulse">{{ idx + 1 }}</span>
+                    {% else %}
+                    <span class="w-6 h-6 rounded-full bg-slate-700 text-slate-500 flex items-center justify-center text-xs">{{ idx + 1 }}</span>
+                    {% endif %}
+                    <span class="text-sm {% if idx < current_step %}text-slate-300{% elif idx == current_step %}text-indigo-400{% else %}text-slate-500{% endif %}">{{ step | replace("_", " ") | title }}</span>
+                </div>
+                <button hx-post="/api/content/{{ content.id }}/step/{{ step }}" hx-swap="none" class="text-xs text-slate-500 hover:text-indigo-400 transition-colors">Calistir</button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Tabs: Blog | Brief | Outline -->
+    <div class="bg-slate-800 border border-slate-700 rounded-lg overflow-hidden">
+        <div class="flex border-b border-slate-700">
+            <button onclick="showTab('blog')" class="tab-btn px-4 py-2 text-sm text-indigo-400 border-b-2 border-indigo-400" data-tab="blog">Blog</button>
+            <button onclick="showTab('brief')" class="tab-btn px-4 py-2 text-sm text-slate-400 border-b-2 border-transparent hover:text-slate-200" data-tab="brief">Brief</button>
+            <button onclick="showTab('outline')" class="tab-btn px-4 py-2 text-sm text-slate-400 border-b-2 border-transparent hover:text-slate-200" data-tab="outline">Outline</button>
+        </div>
+        <div id="tab-blog" class="p-4" hx-get="/api/content/{{ content.id }}/preview" hx-trigger="load" hx-swap="innerHTML">
+            <p class="text-slate-500 text-sm">Yukleniyor...</p>
+        </div>
+        <div id="tab-brief" class="p-4 hidden" hx-get="/api/content/{{ content.id }}/file/brief" hx-trigger="revealed" hx-swap="innerHTML">
+            <p class="text-slate-500 text-sm">Yukleniyor...</p>
+        </div>
+        <div id="tab-outline" class="p-4 hidden" hx-get="/api/content/{{ content.id }}/file/outline" hx-trigger="revealed" hx-swap="innerHTML">
+            <p class="text-slate-500 text-sm">Yukleniyor...</p>
+        </div>
+    </div>
+
+    <!-- Logs -->
+    {% if logs %}
+    <div class="mt-6 bg-slate-800 border border-slate-700 rounded-lg overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-700"><h3 class="text-sm font-semibold text-slate-300">Son Loglar</h3></div>
+        <div class="divide-y divide-slate-700 max-h-64 overflow-y-auto">
+            {% for log in logs[:20] %}
+            <div class="px-4 py-2 flex items-center justify-between text-xs">
+                <span class="text-slate-400">{{ log.task_name }}</span>
+                <span class="{% if log.status == 'success' %}text-emerald-400{% elif log.status == 'failed' %}text-red-400{% else %}text-slate-500{% endif %}">{{ log.status }}</span>
+                <span class="text-slate-500">{{ log.duration_seconds or 0 }}s</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
