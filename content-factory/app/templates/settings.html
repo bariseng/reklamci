@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Ayarlar — Icerik Fabrikasi{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-2xl font-bold mb-6">Ayarlar</h1>
+
+    <form hx-post="/api/settings" class="bg-slate-800 border border-slate-700 rounded-lg p-6 mb-6 space-y-4">
+        <h2 class="text-lg font-semibold mb-2">API Anahtarlari</h2>
+        {% set keys = [
+            ("gemini_api_key", "Gemini API Key"),
+            ("openai_api_key", "OpenAI API Key"),
+            ("xai_api_key", "xAI API Key"),
+            ("scrapecreators_api_key", "ScrapeCreators API Key")
+        ] %}
+        {% for key, label in keys %}
+        <div>
+            <label class="block text-sm text-slate-400 mb-1">{{ label }}</label>
+            <div class="flex gap-2">
+                <input type="password" name="{{ key }}" value="{{ saved_settings.get(key, '') }}" placeholder="sk-..." class="flex-1 bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none">
+            </div>
+        </div>
+        {% endfor %}
+        <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">Kaydet</button>
+    </form>
+
+    <div class="bg-slate-800 border border-slate-700 rounded-lg p-6">
+        <h2 class="text-lg font-semibold mb-4">Sistem Durumu</h2>
+        <div class="space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-slate-300">Claude Code CLI</span>
+                <span class="text-sm {% if claude_installed %}text-emerald-400{% else %}text-red-400{% endif %}">
+                    {% if claude_installed %}Kurulu{% else %}Eksik{% endif %}
+                </span>
+            </div>
+            {% if skills is defined %}
+            {% for name, installed in skills.items() %}
+            <div class="flex items-center justify-between">
+                <span class="text-sm text-slate-300">{{ name }} skill</span>
+                <span class="text-sm {% if installed %}text-emerald-400{% else %}text-amber-400{% endif %}">
+                    {% if installed %}Kurulu{% else %}Eksik{% endif %}
+                </span>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

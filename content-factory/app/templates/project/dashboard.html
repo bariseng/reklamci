@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "components/progress_bar.html" import render as progress_bar %}
+{% block title %}{{ project.name }} — Dashboard{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-bold">{{ project.name }}</h1>
+        <div class="flex gap-2">
+            <button hx-post="/api/project/{{ project.id }}/produce-all" hx-swap="none" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">Tum Bekleyenleri Uret</button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6" hx-get="/api/project/{{ project.id }}/progress" hx-trigger="load, every 5s" hx-swap="innerHTML" id="stats-cards">
+        {% set stats = [
+            ("Toplam", progress.total, "slate"),
+            ("Tamamlanan", progress.completed, "emerald"),
+            ("Devam Eden", progress.in_progress, "indigo"),
+            ("Bekleyen", progress.pending, "amber"),
+            ("Basarisiz", progress.failed, "red")
+        ] %}
+        {% for label, val, color in stats %}
+        <div class="bg-slate-800 border border-slate-700 rounded-lg p-4 text-center">
+            <p class="text-2xl font-bold text-{{ color }}-400">{{ val }}</p>
+            <p class="text-xs text-slate-400 mt-1">{{ label }}</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="mb-6">
+        {% set pct = ((progress.completed / progress.total * 100) | int) if progress.total > 0 else 0 %}
+        {{ progress_bar(pct, "Genel Ilerleme", "indigo") }}
+    </div>
+
+    <!-- Content List -->
+    <div class="bg-slate-800 border border-slate-700 rounded-lg overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-700">
+            <h2 class="text-sm font-semibold text-slate-300">Icerikler</h2>
+        </div>
+        <div class="divide-y divide-slate-700">
+            {% for c in contents %}
+            <div class="px-4 py-3 flex items-center justify-between hover:bg-slate-750">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-2 h-2 rounded-full shrink-0 {% if c.status == 'published' %}bg-emerald-400{% elif c.status == 'failed' %}bg-red-400{% elif c.status in ('planned',) %}bg-slate-500{% else %}bg-indigo-400 animate-pulse{% endif %}"></span>
+                    <div class="min-w-0">
+                        <a href="/project/{{ project.id }}/content/{{ c.id }}" class="text-sm text-slate-200 hover:text-indigo-400 truncate block">{{ c.title }}</a>
+                        <p class="text-xs text-slate-500">{{ c.scheduled_date or '—' }} | {{ c.status }}</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    {% if c.quality_score > 0 %}
+                    <span class="text-xs {% if c.quality_score >= 80 %}text-emerald-400{% else %}text-amber-400{% endif %}">{{ c.quality_score }}p</span>
+                    {% endif %}
+                    {% if c.status == 'planned' %}
+                    <button hx-post="/api/content/{{ c.id }}/produce" hx-swap="none" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded transition-colors">Uret</button>
+                    {% elif c.status == 'failed' %}
+                    <button hx-post="/api/content/{{ c.id }}/resume" hx-swap="none" class="text-xs bg-amber-600 hover:bg-amber-500 text-white px-3 py-1 rounded transition-colors">Devam Et</button>
+                    {% elif c.status == 'published' %}
+                    <a href="/project/{{ project.id }}/content/{{ c.id }}/social" class="text-xs text-slate-400 hover:text-indigo-400">Sosyal</a>
+                    {% endif %}
+                    <a href="/project/{{ project.id }}/content/{{ c.id }}" class="text-xs text-slate-400 hover:text-slate-200">Detay</a>
+                </div>
+            </div>
+            {% else %}
+            <div class="px-4 py-8 text-center text-sm text-slate-500">Henuz icerik yok. Proje kurulumunu tamamlayin.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

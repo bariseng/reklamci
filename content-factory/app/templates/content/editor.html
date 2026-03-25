@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ content.title }} — Editor{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-xl font-bold mb-6">{{ content.title }}</h1>
+    <div class="bg-slate-800 border border-slate-700 rounded-lg overflow-hidden">
+        <div class="flex border-b border-slate-700">
+            <button onclick="showTab('blog')" class="tab-btn px-4 py-2 text-sm text-indigo-400 border-b-2 border-indigo-400" data-tab="blog">Blog Onizleme</button>
+            <button onclick="showTab('brief')" class="tab-btn px-4 py-2 text-sm text-slate-400 border-b-2 border-transparent hover:text-slate-200" data-tab="brief">Brief</button>
+            <button onclick="showTab('outline')" class="tab-btn px-4 py-2 text-sm text-slate-400 border-b-2 border-transparent hover:text-slate-200" data-tab="outline">Outline</button>
+        </div>
+        <div id="tab-blog" class="p-6 prose prose-invert prose-sm max-w-none" hx-get="/api/content/{{ content.id }}/preview" hx-trigger="load" hx-swap="innerHTML">
+            <p class="text-slate-500">Yukleniyor...</p>
+        </div>
+        <div id="tab-brief" class="p-6 hidden prose prose-invert prose-sm max-w-none" hx-get="/api/content/{{ content.id }}/file/brief" hx-trigger="revealed" hx-swap="innerHTML">
+            <p class="text-slate-500">Yukleniyor...</p>
+        </div>
+        <div id="tab-outline" class="p-6 hidden prose prose-invert prose-sm max-w-none" hx-get="/api/content/{{ content.id }}/file/outline" hx-trigger="revealed" hx-swap="innerHTML">
+            <p class="text-slate-500">Yukleniyor...</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

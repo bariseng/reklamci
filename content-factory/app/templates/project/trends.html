@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Trendler — {{ project.name }}{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-bold">Trend Raporu</h1>
+        <button hx-post="/api/project/{{ project.id }}/trends" hx-swap="none" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">Yeniden Arastir</button>
+    </div>
+    <div class="bg-slate-800 border border-slate-700 rounded-lg p-6">
+        {% if project.trend_report_md %}
+        <div class="prose prose-invert prose-sm max-w-none text-slate-300 whitespace-pre-wrap">{{ project.trend_report_md }}</div>
+        {% else %}
+        <p class="text-slate-400 text-center py-12">Trend raporu henuz olusturulmamis.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

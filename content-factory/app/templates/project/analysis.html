@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Analiz — {{ project.name }}{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-bold">Proje Analizi</h1>
+        <button hx-post="/api/project/{{ project.id }}/analyze" hx-swap="none" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">Yeniden Analiz Et</button>
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 rounded-lg p-6">
+        {% if project.analysis_json %}
+        <div class="prose prose-invert prose-sm max-w-none text-slate-300" hx-get="/api/content/{{ project.id }}/file/blog" hx-trigger="load" hx-swap="innerHTML">
+            <pre class="bg-slate-900 rounded-lg p-4 text-xs text-slate-300 overflow-x-auto whitespace-pre-wrap">{{ project.analysis_json }}</pre>
+        </div>
+        {% else %}
+        <div class="text-center py-12">
+            <p class="text-slate-400 mb-4">Henuz analiz yapilmamis.</p>
+            <button hx-post="/api/project/{{ project.id }}/analyze" hx-swap="none" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm">Analizi Baslat</button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

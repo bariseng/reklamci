@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Projeler — Icerik Fabrikasi{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-bold">Projeler</h1>
+        <a href="/project/new" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">+ Yeni Proje Ekle</a>
+    </div>
+
+    <div id="project-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+        {% if projects %}
+        {% for p in projects %}
+        <div class="bg-slate-800 border border-slate-700 rounded-lg p-5 hover:border-indigo-500/50 transition-colors">
+            <div class="flex items-start justify-between mb-3">
+                <h3 class="font-semibold text-slate-100 truncate">{{ p.name }}</h3>
+                <span class="text-xs px-2 py-0.5 rounded-full {% if p.status == 'producing' %}bg-indigo-500/20 text-indigo-400{% elif p.status == 'strategy_ready' %}bg-emerald-500/20 text-emerald-400{% elif p.status == 'analyzed' %}bg-amber-500/20 text-amber-400{% else %}bg-slate-600/30 text-slate-400{% endif %}">{{ p.status }}</span>
+            </div>
+            <p class="text-xs text-slate-500 truncate mb-3">{{ p.path }}</p>
+            <div class="flex items-center gap-2 text-xs text-slate-400 mb-4">
+                {% if p.framework %}<span class="bg-slate-700 px-2 py-0.5 rounded">{{ p.framework }}</span>{% endif %}
+                {% if p.language %}<span class="bg-slate-700 px-2 py-0.5 rounded">{{ p.language }}</span>{% endif %}
+            </div>
+            <div hx-get="/api/project/{{ p.id }}/progress" hx-trigger="load, every 10s" hx-swap="innerHTML" class="mb-3">
+                <div class="w-full bg-slate-700 rounded-full h-1.5"><div class="h-full rounded-full bg-slate-600" style="width:0%"></div></div>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="/project/{{ p.id }}" class="text-xs text-indigo-400 hover:text-indigo-300">Dashboard</a>
+                <span class="text-slate-600">|</span>
+                <button hx-delete="/api/project/{{ p.id }}" hx-confirm="Bu projeyi silmek istediginizden emin misiniz?" hx-target="closest div.bg-slate-800" hx-swap="outerHTML" class="text-xs text-red-400 hover:text-red-300">Sil</button>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="col-span-full text-center py-16">
+            <div class="text-5xl mb-4 text-slate-600">&#x1F4C1;</div>
+            <p class="text-slate-400 mb-4">Henuz proje eklenmemis.</p>
+            <a href="/project/new" class="inline-block bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm">Ilk Projeyi Ekle</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="bg-slate-800 border border-slate-700 rounded-lg p-4" hx-get="/api/system/check" hx-trigger="load" hx-swap="innerHTML" id="skill-status">
+        <p class="text-sm text-slate-400">Sistem durumu kontrol ediliyor...</p>
+    </div>
+</div>
+{% endblock %}

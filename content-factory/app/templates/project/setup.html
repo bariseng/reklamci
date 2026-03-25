@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Yeni Proje — Icerik Fabrikasi{% endblock %}
+{% block content %}
+<div class="max-w-xl mx-auto">
+    <h1 class="text-2xl font-bold mb-6">Yeni Proje Ekle</h1>
+
+    {% if error is defined and error %}
+    <div class="bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg p-3 mb-4 text-sm">{{ error }}</div>
+    {% endif %}
+
+    <form action="/api/project" method="post" class="bg-slate-800 border border-slate-700 rounded-lg p-6 space-y-4">
+        <div>
+            <label class="block text-sm text-slate-400 mb-1">Proje Dizin Yolu</label>
+            <input type="text" name="path" required placeholder="C:\projeler\my-blog veya /home/user/my-blog" class="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:outline-none">
+            <p class="text-xs text-slate-500 mt-1">Web projenizin tam dizin yolunu girin.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors">Tara ve Ekle</button>
+            <a href="/" class="text-sm text-slate-400 hover:text-slate-300">Iptal</a>
+        </div>
+    </form>
+
+    <div class="mt-6 bg-slate-800/50 border border-slate-700 rounded-lg p-4 text-sm text-slate-400">
+        <p class="font-medium text-slate-300 mb-2">Ne olacak?</p>
+        <ol class="list-decimal list-inside space-y-1 text-xs">
+            <li>Proje dizini taranacak (framework, dil, icerik yapisi)</li>
+            <li>Claude Code ile derin analiz yapilacak</li>
+            <li>Trend arastirmasi baslatilacak</li>
+            <li>Icerik stratejisi olusturulacak</li>
+            <li>30 gunluk icerik takvimi hazirlanacak</li>
+        </ol>
+    </div>
+</div>
+{% endblock %}

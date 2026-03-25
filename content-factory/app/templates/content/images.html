@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ content.title }} — Gorseller{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+        <h1 class="text-xl font-bold">Gorseller</h1>
+        <button hx-post="/api/content/{{ content.id }}/step/images" hx-swap="none" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">Gorsel Uret</button>
+    </div>
+
+    {% if content.images_json %}
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+        {% for img in content.images_json | tojson | default('[]') %}
+        <div class="bg-slate-800 border border-slate-700 rounded-lg overflow-hidden">
+            <div class="aspect-video bg-slate-700 flex items-center justify-center">
+                <img src="{{ img }}" alt="" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\'text-slate-500 text-sm\'>Gorsel yuklenemedi</span>'">
+            </div>
+            <div class="p-2 text-xs text-slate-400 truncate">{{ img }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-slate-800 border border-slate-700 rounded-lg p-12 text-center">
+        <div class="text-4xl mb-3 text-slate-600">&#x1F5BC;</div>
+        <p class="text-slate-400 mb-4">Henuz gorsel uretilmemis.</p>
+        <button hx-post="/api/content/{{ content.id }}/step/images" hx-swap="none" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm">Gorsel Uret</button>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
